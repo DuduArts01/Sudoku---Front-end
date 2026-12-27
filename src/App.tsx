@@ -1,5 +1,5 @@
 /* Routes */
-import { BrowserRouter, Routes, Route} from "react-router-dom";
+import { HashRouter, Routes, Route} from "react-router-dom";
 
 // Pages
 import Home from "./pages/home";
@@ -9,14 +9,14 @@ import HardSudoku from "./pages/hard_sudoku";
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/easy-sudoku" element={<EasySudoku />} />
               <Route path="/medium-sudoku" element={<MediumSudoku />} />
               <Route path="/hard-sudoku" element={<HardSudoku />} />
             </Routes>
-      </BrowserRouter>
+      </HashRouter>
   )
 }
 
