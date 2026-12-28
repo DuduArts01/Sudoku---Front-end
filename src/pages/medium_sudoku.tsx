@@ -10,6 +10,8 @@ import Grid from "../components/grid";
 import NumberPad from "../components/numbers_pad";
 import BackButton from "../components/back_button";
 import ConfirmExitModal from "../components/confirm_exit_modal";
+import ErrorsBadge from "../components/errors_badge";
+import TimerBadge from "../components/timer_badge";
 
 // Mock
 import { grid_resp, grid_show } from "../data/grid_mock";
@@ -41,22 +43,21 @@ export default function MediumSudoku() {
     if (!selectedCell || isGameOver) return;
 
     const { row, col } = selectedCell;
-    if (grid_show[row]?.[col] === 1) return;
+    if (grid_show[row]?.[col] === 1 || userGrid[row]?.[col] !== null) return;
 
     const check = checkCellInput(grid_resp, row, col, value, errors);
 
     if (!check.isCorrect) {
       setErrors(check.errors);
-      alert(
-        check.isGameOver
-          ? "Você atingiu o limite de 3 erros!"
-          : `Número incorreto! Erros: ${check.errors}/${MAX_ERRORS}`
-      );
+      if (check.isGameOver) {
+        alert("Você atingiu o limite de 3 erros!");
+      }
       return;
     }
 
     const nextGrid = setUserGridCell(userGrid, grid_show, row, col, value);
     setUserGrid(nextGrid);
+    setSelectedCell(null);
 
     if (isGridComplete(nextGrid, grid_resp)) {
       alert("Parabéns! Você completou o Sudoku!");
@@ -66,34 +67,38 @@ export default function MediumSudoku() {
   const padRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-slate-100 px-4 py-8 text-slate-900 sm:gap-6 sm:py-12">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-4 bg-slate-100 px-4 py-8 text-slate-900 sm:gap-6 sm:py-12">
       <BackButton onClick={() => setIsExitModalOpen(true)} />
+
+      <ErrorsBadge errors={errors} maxErrors={MAX_ERRORS} />
+
+      <TimerBadge isRunning={!isGameOver && !isExitModalOpen} />
 
       <h1 className="flex items-center justify-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
         <span>Modo Médio</span>
         <FaMeh aria-hidden="true" className="text-amber-500" />
       </h1>
 
-        <Grid
-            number={grid_resp}
-            show={grid_show}
-            userGrid={userGrid}
-            selectedCell={selectedCell}
-            onSelectCell={setSelectedCell}
-            ignoreOutsideRef={padRef}
-        />
+      <Grid
+        number={grid_resp}
+        show={grid_show}
+        userGrid={userGrid}
+        selectedCell={selectedCell}
+        onSelectCell={setSelectedCell}
+        ignoreOutsideRef={padRef}
+      />
 
-        <NumberPad
-            padRef={padRef}
-            onSelectNumber={handleSelectNumber}
-            disabled={!selectedCell || isGameOver}
-        />
+      <NumberPad
+        padRef={padRef}
+        onSelectNumber={handleSelectNumber}
+        disabled={!selectedCell || isGameOver}
+      />
 
-        <ConfirmExitModal
-            isOpen={isExitModalOpen}
-            onCancel={() => setIsExitModalOpen(false)}
-            onConfirm={() => navigate("/")}
-        />
+      <ConfirmExitModal
+        isOpen={isExitModalOpen}
+        onCancel={() => setIsExitModalOpen(false)}
+        onConfirm={() => navigate("/")}
+      />
     </main>
   );
 }

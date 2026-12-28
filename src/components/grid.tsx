@@ -18,6 +18,7 @@ type GridComponentProps = gridProps & {
 };
 
 export default function Grid({
+  number,
   userGrid,
   show,
   selectedCell,
@@ -43,10 +44,10 @@ export default function Grid({
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [selectedCell, onSelectCell]);
+  }, [selectedCell, onSelectCell, ignoreOutsideRef]);
 
-  const handleSelected = (row: number, col: number, isFixed: boolean) => {
-    if (isFixed) return;
+  const handleSelected = (row: number, col: number, isLocked: boolean) => {
+    if (isLocked) return;
     onSelectCell({ row, col });
   };
 
@@ -61,6 +62,8 @@ export default function Grid({
           const col = index % 9;
           const isFixed = show[row]?.[col] === 1;
           const value = userGrid[row]?.[col] ?? null;
+          const isCorrect = value !== null && value === number[row]?.[col];
+          const isLocked = isFixed || isCorrect;
 
           const CellsBorderRight =
             col === 2 || col === 5
@@ -73,7 +76,7 @@ export default function Grid({
               : "border-b border-b-slate-300";
 
           const isSelected =
-            !isFixed &&
+            !isLocked &&
             selectedCell?.row === row &&
             selectedCell?.col === col;
 
@@ -91,7 +94,7 @@ export default function Grid({
               ? RELATED_CLASS
               : isFixed
                 ? "bg-slate-50 text-slate-900"
-                : "bg-white text-slate-700";
+                : "bg-white text-black";
 
           const numberStyle = isFixed
             ? "font-bold"
@@ -104,8 +107,8 @@ export default function Grid({
               key={index}
               type="button"
               className={`flex items-center justify-center text-lg select-none ${CellsBorderRight} ${CellsBorderBottom} ${highlightClass} ${numberStyle}`}
-              disabled={isFixed}
-              onClick={() => handleSelected(row, col, isFixed)}
+              disabled={isLocked}
+              onClick={() => handleSelected(row, col, isLocked)}
             >
               {value ?? ""}
             </button>
