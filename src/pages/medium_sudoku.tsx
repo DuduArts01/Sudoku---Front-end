@@ -11,6 +11,9 @@ import NumberPad from "../components/numbers_pad";
 import BackButton from "../components/back_button";
 import ConfirmExitModal from "../components/confirm_exit_modal";
 
+// Mock
+import { grid_resp, grid_show } from "../data/grid_mock";
+
 export default function MediumSudoku(){
     const navigate = useNavigate();
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
@@ -24,7 +27,10 @@ export default function MediumSudoku(){
                 <FaMeh aria-hidden="true" className="text-amber-500" />
             </h1>
     
-            <Grid />
+            <Grid 
+                number={grid_resp}
+                show={grid_show}
+            />
 
             <NumberPad />
 

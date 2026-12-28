@@ -11,6 +11,9 @@ import ConfirmExitModal from "../components/confirm_exit_modal";
 import Grid from "../components/grid";
 import NumberPad from "../components/numbers_pad";
 
+// Mock
+import { grid_resp, grid_show } from "../data/grid_mock";
+
 export default function HardSudoku() {
   const navigate = useNavigate();
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
@@ -24,7 +27,10 @@ export default function HardSudoku() {
         <FaFire aria-hidden="true" className="text-orange-500" />
       </h1>
 
-      <Grid />
+      <Grid 
+        number={grid_resp}
+        show={grid_show}
+      />
 
       <NumberPad />
 
